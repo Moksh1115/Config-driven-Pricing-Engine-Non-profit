@@ -1,0 +1,11 @@
+{
+  "product_id": "KIT-001",
+  "product_name": "Rural Education Kit",
+  "product_category": "education_kits",
+  "unit_price": "1000.00",
+  "quantity": 1,
+  "customer_type": "student",
+  "rural_education_eligible": true,
+  "order_date": "2026-12-22",
+  "coupon_code": "EDU50"
+}

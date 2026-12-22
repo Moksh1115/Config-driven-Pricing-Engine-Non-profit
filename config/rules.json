@@ -1,0 +1,313 @@
+{
+  "metadata": {
+    "name": "NGO Rural Education Drive Pricing Rules",
+    "version": "1.0.0",
+    "last_updated": "2026-12-22",
+    "description": "Configuration-driven discount, coupon, and illustrative GST rules for rural education drives. Administrators can update this file without modifying Python source code.",
+    "tax_disclaimer": "All GST rates and slab boundaries in this file are illustrative demonstration values only and do not represent legally applicable GST rates for educational products in India."
+  },
+  "global_settings": {
+    "currency_code": "INR",
+    "locale": "en_IN",
+    "timezone": "Asia/Kolkata",
+    "decimal_places": 2,
+    "rounding_mode": "ROUND_HALF_UP",
+    "discount_stacking_mode": "sequential",
+    "allow_coupon_with_exclusive_discount": true,
+    "gst_on_discounted_amount": true
+  },
+  "discount_rules": [
+    {
+      "rule_id": "STUDENT10",
+      "name": "Student Discount",
+      "discount_type": "student",
+      "calculation_type": "percentage",
+      "value": "10",
+      "priority": 10,
+      "active": true,
+      "exclusive": false,
+      "min_order_amount": "0.00",
+      "min_quantity": 1,
+      "eligible_customer_types": ["student", "school"],
+      "eligible_categories": [],
+      "requires_rural_eligibility": false,
+      "start_date": "2026-01-01",
+      "expiry_date": "2027-12-31",
+      "max_discount_amount": null
+    },
+    {
+      "rule_id": "BULK15",
+      "name": "Bulk Purchase Discount",
+      "discount_type": "bulk_purchase",
+      "calculation_type": "percentage",
+      "value": "15",
+      "priority": 15,
+      "active": true,
+      "exclusive": false,
+      "min_order_amount": "0.00",
+      "min_quantity": 20,
+      "eligible_customer_types": [],
+      "eligible_categories": [],
+      "requires_rural_eligibility": false,
+      "start_date": "2026-01-01",
+      "expiry_date": "2027-12-31",
+      "max_discount_amount": null
+    },
+    {
+      "rule_id": "RURAL5",
+      "name": "Rural Discount",
+      "discount_type": "rural_education",
+      "calculation_type": "percentage",
+      "value": "5",
+      "priority": 20,
+      "active": true,
+      "exclusive": false,
+      "min_order_amount": "0.00",
+      "min_quantity": 1,
+      "eligible_customer_types": [],
+      "eligible_categories": [],
+      "requires_rural_eligibility": true,
+      "start_date": "2026-01-01",
+      "expiry_date": "2027-12-31",
+      "max_discount_amount": null
+    },
+    {
+      "rule_id": "STATIONERY50",
+      "name": "Stationery Flat Discount",
+      "discount_type": "fixed",
+      "calculation_type": "fixed",
+      "value": "50.00",
+      "priority": 25,
+      "active": true,
+      "exclusive": false,
+      "min_order_amount": "500.00",
+      "min_quantity": 1,
+      "eligible_customer_types": [],
+      "eligible_categories": ["stationery"],
+      "requires_rural_eligibility": false,
+      "start_date": "2026-01-01",
+      "expiry_date": "2027-12-31",
+      "max_discount_amount": null
+    },
+    {
+      "rule_id": "WINTER100",
+      "name": "Winter Drive Seasonal Discount",
+      "discount_type": "seasonal",
+      "calculation_type": "fixed",
+      "value": "100.00",
+      "priority": 30,
+      "active": true,
+      "exclusive": false,
+      "min_order_amount": "1500.00",
+      "min_quantity": 1,
+      "eligible_customer_types": [],
+      "eligible_categories": [],
+      "requires_rural_eligibility": false,
+      "start_date": "2026-11-01",
+      "expiry_date": "2027-01-31",
+      "max_discount_amount": null
+    },
+    {
+      "rule_id": "CAMPAIGN25",
+      "name": "Special Donor Campaign Discount",
+      "discount_type": "special_campaign",
+      "calculation_type": "percentage",
+      "value": "25",
+      "priority": 5,
+      "active": true,
+      "exclusive": true,
+      "min_order_amount": "5000.00",
+      "min_quantity": 1,
+      "eligible_customer_types": ["ngo_partner", "community_center"],
+      "eligible_categories": [],
+      "requires_rural_eligibility": false,
+      "start_date": "2026-01-01",
+      "expiry_date": "2027-12-31",
+      "max_discount_amount": null
+    },
+    {
+      "rule_id": "SUMMER_OLD",
+      "name": "Expired Summer Campaign",
+      "discount_type": "seasonal",
+      "calculation_type": "percentage",
+      "value": "12",
+      "priority": 40,
+      "active": false,
+      "exclusive": false,
+      "min_order_amount": "0.00",
+      "min_quantity": 1,
+      "eligible_customer_types": [],
+      "eligible_categories": [],
+      "requires_rural_eligibility": false,
+      "start_date": "2026-04-01",
+      "expiry_date": "2026-06-30",
+      "max_discount_amount": null
+    }
+  ],
+  "coupons": [
+    {
+      "coupon_code": "EDU50",
+      "description": "Flat ₹50 off for orders of ₹200 or more",
+      "calculation_type": "fixed",
+      "value": "50.00",
+      "min_order_amount": "200.00",
+      "max_discount_amount": null,
+      "start_date": "2026-01-01",
+      "expiry_date": "2027-12-31",
+      "active": true,
+      "eligible_customer_types": [],
+      "eligible_categories": [],
+      "requires_rural_eligibility": false,
+      "stackable_with_discounts": true,
+      "stackable_with_exclusive": true
+    },
+    {
+      "coupon_code": "LEARN10",
+      "description": "10% off up to ₹300 on orders of ₹500 or more (not combinable with exclusive discounts)",
+      "calculation_type": "percentage",
+      "value": "10",
+      "min_order_amount": "500.00",
+      "max_discount_amount": "300.00",
+      "start_date": "2026-01-01",
+      "expiry_date": "2027-12-31",
+      "active": true,
+      "eligible_customer_types": [],
+      "eligible_categories": [],
+      "requires_rural_eligibility": false,
+      "stackable_with_discounts": true,
+      "stackable_with_exclusive": false
+    },
+    {
+      "coupon_code": "RURAL200",
+      "description": "Flat ₹200 off for rural education eligible orders of ₹1,000 or more",
+      "calculation_type": "fixed",
+      "value": "200.00",
+      "min_order_amount": "1000.00",
+      "max_discount_amount": null,
+      "start_date": "2026-01-01",
+      "expiry_date": "2027-12-31",
+      "active": true,
+      "eligible_customer_types": [],
+      "eligible_categories": [],
+      "requires_rural_eligibility": true,
+      "stackable_with_discounts": true,
+      "stackable_with_exclusive": true
+    },
+    {
+      "coupon_code": "KITONLY15",
+      "description": "15% off (max ₹500) on education kits for students and schools",
+      "calculation_type": "percentage",
+      "value": "15",
+      "min_order_amount": "500.00",
+      "max_discount_amount": "500.00",
+      "start_date": "2026-01-01",
+      "expiry_date": "2027-12-31",
+      "active": true,
+      "eligible_customer_types": ["student", "school"],
+      "eligible_categories": ["education_kits"],
+      "requires_rural_eligibility": false,
+      "stackable_with_discounts": true,
+      "stackable_with_exclusive": false
+    },
+    {
+      "coupon_code": "EXPIRED100",
+      "description": "Expired flat ₹100 coupon for testing expiry validation",
+      "calculation_type": "fixed",
+      "value": "100.00",
+      "min_order_amount": "200.00",
+      "max_discount_amount": null,
+      "start_date": "2025-01-01",
+      "expiry_date": "2025-12-31",
+      "active": true,
+      "eligible_customer_types": [],
+      "eligible_categories": [],
+      "requires_rural_eligibility": false,
+      "stackable_with_discounts": true,
+      "stackable_with_exclusive": true
+    },
+    {
+      "coupon_code": "INACTIVE20",
+      "description": "Deactivated 20% coupon for testing active-flag validation",
+      "calculation_type": "percentage",
+      "value": "20",
+      "min_order_amount": "100.00",
+      "max_discount_amount": "400.00",
+      "start_date": "2026-01-01",
+      "expiry_date": "2027-12-31",
+      "active": false,
+      "eligible_customer_types": [],
+      "eligible_categories": [],
+      "requires_rural_eligibility": false,
+      "stackable_with_discounts": true,
+      "stackable_with_exclusive": false
+    }
+  ],
+  "gst_slabs": [
+    {
+      "slab_id": "SLAB_0",
+      "min_amount": "0.00",
+      "max_amount": "500.00",
+      "rate_percent": "0",
+      "description": "Illustrative 0% slab for taxable amounts below ₹500.00"
+    },
+    {
+      "slab_id": "SLAB_5",
+      "min_amount": "500.00",
+      "max_amount": "1000.00",
+      "rate_percent": "5",
+      "description": "Illustrative 5% slab for taxable amounts from ₹500.00 up to ₹999.99"
+    },
+    {
+      "slab_id": "SLAB_12",
+      "min_amount": "1000.00",
+      "max_amount": "2500.00",
+      "rate_percent": "12",
+      "description": "Illustrative 12% slab for taxable amounts from ₹1,000.00 up to ₹2,499.99"
+    },
+    {
+      "slab_id": "SLAB_18",
+      "min_amount": "2500.00",
+      "max_amount": null,
+      "rate_percent": "18",
+      "description": "Illustrative 18% slab for taxable amounts of ₹2,500.00 and above"
+    }
+  ],
+  "category_tax_mappings": [
+    {
+      "category": "education_kits",
+      "tax_mode": "slab_based",
+      "fixed_rate_percent": null,
+      "description": "Bundled rural education kits taxed using illustrative price slabs"
+    },
+    {
+      "category": "books",
+      "tax_mode": "zero_rated",
+      "fixed_rate_percent": null,
+      "description": "Illustrative zero-rated educational books category"
+    },
+    {
+      "category": "stationery",
+      "tax_mode": "fixed_rate",
+      "fixed_rate_percent": "12",
+      "description": "Illustrative fixed 12% GST for stationery supplies"
+    },
+    {
+      "category": "solar_lamps",
+      "tax_mode": "fixed_rate",
+      "fixed_rate_percent": "5",
+      "description": "Illustrative fixed 5% GST for solar study lamps"
+    },
+    {
+      "category": "digital_devices",
+      "tax_mode": "slab_based",
+      "fixed_rate_percent": null,
+      "description": "Learning tablets and readers taxed using illustrative price slabs"
+    },
+    {
+      "category": "uniforms",
+      "tax_mode": "slab_based",
+      "fixed_rate_percent": null,
+      "description": "School uniforms taxed using illustrative price slabs"
+    }
+  ]
+}

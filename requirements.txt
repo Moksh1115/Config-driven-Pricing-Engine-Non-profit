@@ -1,0 +1,5 @@
+Babel>=2.15.0
+pytest>=8.0.0
+pytest-cov>=5.0.0
+pytest-html>=4.1.0
+tzdata>=2024.1
