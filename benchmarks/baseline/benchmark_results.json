@@ -1,0 +1,139 @@
+{
+  "phase": "baseline",
+  "timestamp_ist": "2026-12-25T12:11:47.745596+05:30",
+  "environment": {
+    "python_version": "3.14.11",
+    "python_implementation": "CPython",
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 126 Stepping 5, GenuineIntel",
+    "cpu_count": 8
+  },
+  "benchmark_config": {
+    "config_path": "D:\\Internship\\T1 Config-driven Pricing Engine \u2014 Non-profit\\ngo-pricing-engine\\config\\rules.json",
+    "default_rule_count": 7,
+    "medium_rule_count": 50,
+    "large_rule_count": 250,
+    "coupon_count": 6,
+    "gst_slab_count": 4,
+    "command": "python benchmarks/run_benchmarks.py --phase baseline",
+    "warmup_iterations": {
+      "batch_100": 10,
+      "batch_1000": 50,
+      "batch_10000": 100,
+      "config_load": 5
+    }
+  },
+  "reference_calculation_checksum": {
+    "subtotal": "5000.00",
+    "total_discount_savings": "875.00",
+    "taxable_amount": "4125.00",
+    "gst_amount": "742.50",
+    "final_payable_amount": "4867.50",
+    "applied_rules": [
+      "STUDENT10",
+      "RURAL5",
+      "WINTER100"
+    ],
+    "coupon_applied": true
+  },
+  "workloads": {
+    "single_calculation_cold_ms": 0.1772,
+    "config_loading_50x": {
+      "count": 50,
+      "total_ms": 185.7514,
+      "avg_ms": 3.68261,
+      "median_ms": 3.0271,
+      "p95_ms": 5.71931,
+      "p99_ms": null,
+      "min_ms": 2.0612,
+      "max_ms": 10.6852,
+      "throughput_ops_per_sec": 269.18,
+      "cold_start_ms": 1.7775,
+      "peak_memory_kb": 186.26
+    },
+    "reload_per_call_100x": {
+      "count": 100,
+      "total_ms": 224.3742,
+      "avg_ms": 2.242122,
+      "median_ms": 1.7942,
+      "p95_ms": 5.4007,
+      "p99_ms": 8.361145,
+      "min_ms": 0.7801,
+      "max_ms": 13.6126,
+      "throughput_ops_per_sec": 445.68
+    },
+    "calc_small_7rules_100x": {
+      "count": 100,
+      "total_ms": 46.8169,
+      "avg_ms": 0.465274,
+      "median_ms": 0.4329,
+      "p95_ms": 0.710385,
+      "p99_ms": 1.281985,
+      "min_ms": 0.338,
+      "max_ms": 1.2904,
+      "throughput_ops_per_sec": 2135.98,
+      "peak_memory_kb": 6.76
+    },
+    "calc_small_7rules_1000x": {
+      "count": 1000,
+      "total_ms": 655.2771,
+      "avg_ms": 0.650379,
+      "median_ms": 0.5147,
+      "p95_ms": 1.252885,
+      "p99_ms": 2.354396,
+      "min_ms": 0.3088,
+      "max_ms": 6.5048,
+      "throughput_ops_per_sec": 1526.07,
+      "peak_memory_kb": 42.05
+    },
+    "calc_small_7rules_10000x": {
+      "count": 10000,
+      "total_ms": 4343.7543,
+      "avg_ms": 0.431442,
+      "median_ms": 0.37495,
+      "p95_ms": 0.75353,
+      "p99_ms": 1.075401,
+      "min_ms": 0.3039,
+      "max_ms": 5.6719,
+      "throughput_ops_per_sec": 2302.16,
+      "peak_memory_kb": 397.83
+    },
+    "calc_small_no_coupon_1000x": {
+      "count": 1000,
+      "total_ms": 355.1909,
+      "avg_ms": 0.352498,
+      "median_ms": 0.29565,
+      "p95_ms": 0.556755,
+      "p99_ms": 0.749278,
+      "min_ms": 0.2721,
+      "max_ms": 1.2435,
+      "throughput_ops_per_sec": 2815.39,
+      "peak_memory_kb": 41.54
+    },
+    "calc_medium_50rules_1000x": {
+      "count": 1000,
+      "total_ms": 6428.6153,
+      "avg_ms": 6.424107,
+      "median_ms": 5.9898,
+      "p95_ms": 8.596585,
+      "p99_ms": 10.002468,
+      "min_ms": 4.9425,
+      "max_ms": 20.7518,
+      "throughput_ops_per_sec": 155.55,
+      "peak_memory_kb": 60.96
+    },
+    "calc_large_250rules_1000x": {
+      "count": 1000,
+      "total_ms": 62831.0734,
+      "avg_ms": 62.821046,
+      "median_ms": 62.8824,
+      "p95_ms": 96.064945,
+      "p99_ms": 112.855619,
+      "min_ms": 28.8402,
+      "max_ms": 144.5483,
+      "throughput_ops_per_sec": 15.92,
+      "peak_memory_kb": 131.83
+    }
+  }
+}
