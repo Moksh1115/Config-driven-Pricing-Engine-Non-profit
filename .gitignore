@@ -21,3 +21,13 @@ assets/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Local runtime database & env secrets
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.mypy_cache/
+.ruff_cache/
+
