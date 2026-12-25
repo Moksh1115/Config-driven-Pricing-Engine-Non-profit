@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NGO Pricing Engine — Admin Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-badge">₹</div>
+      <div>
+        <h1>NGO Pricing Engine</h1>
+        <span>Rural Education Drives · en_IN</span>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Primary navigation">
+      <button class="nav-btn active" data-page="overview">📊 Overview</button>
+      <button class="nav-btn" data-page="calculator">🧮 Pricing Calculator</button>
+      <button class="nav-btn" data-page="simulator">🧪 Pricing Simulator</button>
+      <button class="nav-btn" data-page="rules">📜 Pricing Rules</button>
+      <button class="nav-btn" data-page="coupons">🎟️ Coupons</button>
+      <button class="nav-btn" data-page="gst">🧾 GST Configuration</button>
+      <button class="nav-btn" data-page="versions">🗂️ Config Versions</button>
+      <button class="nav-btn" data-page="audit">🛡️ Audit Logs</button>
+      <button class="nav-btn" data-page="analytics">📈 Analytics</button>
+      <button class="nav-btn" data-page="settings">⚙️ Settings</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div>Locale: <strong>en_IN (₹)</strong> · IST</div>
+      <div id="ist-clock" style="margin-top:4px;font-size:11px;">Loading IST...</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn mobile-toggle" id="mobile-menu-btn" aria-label="Toggle navigation">☰</button>
+        <h2 id="page-title">Overview Dashboard</h2>
+      </div>
+      <div class="topbar-right">
+        <span class="badge badge-primary mono" id="active-ver-badge">—</span>
+        <a class="btn btn-sm" href="/docs" target="_blank">OpenAPI Docs</a>
+        <button class="btn btn-sm" id="theme-toggle">🌓 Theme</button>
+      </div>
+    </header>
+    <main class="content">
+      <div id="global-alert" class="hidden" role="status"></div>
+      <div id="view-root"></div>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
