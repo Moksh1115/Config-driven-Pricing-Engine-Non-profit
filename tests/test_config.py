@@ -12,7 +12,7 @@ import pytest
 
 from pricing_engine.config_loader import DEFAULT_CONFIG_PATH, load_config
 from pricing_engine.engine import PricingEngine
-from pricing_engine.exceptions import ConfigValidationError, ConfigurationError
+from pricing_engine.exceptions import ConfigurationError, ConfigValidationError
 from pricing_engine.models import Order
 from pricing_engine.validators import validate_config_dict
 
