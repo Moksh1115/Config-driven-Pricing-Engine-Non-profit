@@ -1,14 +1,20 @@
 """Configuration-driven coupon validation and application engine.
 
-Invalid, expired, inactive, ineligible, or incompatible coupons never crash
-the order calculation; instead they return a clear rejection reason inside
-``CouponResult`` so users can understand exactly why the coupon was skipped.
+Invalid, expired, inactive, ineligible, usage-limited, or incompatible coupons
+never crash the order calculation; instead they return a clear rejection reason
+inside ``CouponResult`` so users understand exactly why the coupon was skipped.
+
+NOTE: This module only *evaluates* (quotes) coupons. It never mutates usage
+counters. Transactional coupon redemption with idempotency keys lives in
+``app/services/store_service.py``.
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from decimal import Decimal
 
+from pricing_engine.condition_evaluator import compile_conditions
 from pricing_engine.models import (
     CouponResult,
     CouponRule,
@@ -16,20 +22,33 @@ from pricing_engine.models import (
     Order,
     RuleEvaluation,
 )
-from pricing_engine.utils import format_indian_currency, format_indian_date, round_money
+from pricing_engine.utils import (
+    format_indian_currency_fast,
+    format_indian_date,
+    get_quantum,
+    get_rounding_mode,
+    round_money_fast,
+)
+
+_HUNDRED = Decimal("100")
 
 
 def evaluate_coupon(
     order: Order,
     original_subtotal: Decimal,
     remaining_amount: Decimal,
-    coupons: dict[str, CouponRule],
+    coupons: Mapping[str, CouponRule],
     settings: GlobalSettings,
     has_applied_discounts: bool,
     exclusive_discount_applied: bool,
+    *,
+    quantum: Decimal | None = None,
+    rounding_const: str | None = None,
 ) -> tuple[CouponResult | None, RuleEvaluation | None]:
-    """Validate and apply ``order.coupon_code`` if present."""
-    zero = round_money(Decimal("0"), settings.decimal_places, settings.rounding_mode)
+    """Validate and apply ``order.coupon_code`` if present (quotation only)."""
+    q = quantum if quantum is not None else get_quantum(settings.decimal_places)
+    r_const = rounding_const if rounding_const is not None else get_rounding_mode(settings.rounding_mode)
+    zero = round_money_fast(Decimal("0"), q, r_const)
 
     if not order.coupon_code:
         return None, None
@@ -84,12 +103,13 @@ def evaluate_coupon(
         )
 
     if original_subtotal < coupon.min_order_amount:
-        return _reject(
-            f"Order subtotal "
-            f"{format_indian_currency(original_subtotal, settings.currency_code, settings.locale)} "
-            f"is below coupon minimum "
-            f"{format_indian_currency(coupon.min_order_amount, settings.currency_code, settings.locale)}."
+        sub_txt = format_indian_currency_fast(
+            original_subtotal, settings.currency_code, settings.locale, settings.decimal_places, settings.rounding_mode
         )
+        min_txt = format_indian_currency_fast(
+            coupon.min_order_amount, settings.currency_code, settings.locale, settings.decimal_places, settings.rounding_mode
+        )
+        return _reject(f"Order subtotal {sub_txt} is below coupon minimum {min_txt}.")
 
     if coupon.eligible_customer_types and order.customer_type.lower() not in coupon.eligible_customer_types:
         allowed = ", ".join(coupon.eligible_customer_types)
@@ -105,12 +125,46 @@ def evaluate_coupon(
             f"'{coupon.coupon_code}' (allowed: {allowed})."
         )
 
+    if coupon.eligible_regions:
+        reg = (order.region or "").strip().lower()
+        if not reg or reg not in coupon.eligible_regions:
+            allowed = ", ".join(coupon.eligible_regions)
+            return _reject(
+                f"Region '{order.region or 'unspecified'}' is not eligible for coupon "
+                f"'{coupon.coupon_code}' (allowed: {allowed})."
+            )
+
+    if coupon.campaign_id:
+        camp = (order.campaign_id or "").strip().lower()
+        if camp != coupon.campaign_id:
+            return _reject(
+                f"Coupon '{coupon.coupon_code}' is restricted to campaign '{coupon.campaign_id}'."
+            )
+
     if coupon.requires_rural_eligibility and not order.rural_education_eligible:
         return _reject(
             f"Coupon '{coupon.coupon_code}' requires rural education drive eligibility."
         )
 
-    # Check discount compatibility rules.
+    if coupon.max_uses is not None and order.coupon_usage_count is not None:
+        if order.coupon_usage_count >= coupon.max_uses:
+            return _reject(
+                f"Coupon '{coupon.coupon_code}' has reached its total usage limit ({coupon.max_uses})."
+            )
+
+    if coupon.max_uses_per_user is not None and order.user_coupon_usage_count is not None:
+        if order.user_coupon_usage_count >= coupon.max_uses_per_user:
+            return _reject(
+                f"Per-user usage limit ({coupon.max_uses_per_user}) reached for coupon '{coupon.coupon_code}'."
+            )
+
+    if coupon.conditions:
+        pred = compile_conditions(dict(coupon.conditions))
+        if pred is not None:
+            ok, cond_reason = pred(order, original_subtotal)
+            if not ok:
+                return _reject(cond_reason)
+
     if exclusive_discount_applied:
         if not settings.allow_coupon_with_exclusive_discount:
             return _reject(
@@ -129,25 +183,22 @@ def evaluate_coupon(
     if remaining_amount <= zero:
         return _reject("Remaining order amount is already ₹0.00.")
 
-    # Calculate deduction on the remaining post-discount balance.
     if coupon.calculation_type == "percentage":
-        raw_amount = (remaining_amount * coupon.value) / Decimal("100")
+        raw_amount = (remaining_amount * coupon.value) / _HUNDRED
     else:
         raw_amount = coupon.value
 
-    deduction = round_money(raw_amount, settings.decimal_places, settings.rounding_mode)
+    deduction = round_money_fast(raw_amount, q, r_const)
 
     capped_note = ""
     if coupon.max_discount_amount is not None:
-        max_cap = round_money(
-            coupon.max_discount_amount, settings.decimal_places, settings.rounding_mode
-        )
+        max_cap = round_money_fast(coupon.max_discount_amount, q, r_const)
         if deduction > max_cap:
             deduction = max_cap
-            capped_note = (
-                f" (capped at maximum "
-                f"{format_indian_currency(max_cap, settings.currency_code, settings.locale)})"
+            cap_txt = format_indian_currency_fast(
+                max_cap, settings.currency_code, settings.locale, settings.decimal_places, settings.rounding_mode
             )
+            capped_note = f" (capped at maximum {cap_txt})"
 
     if deduction > remaining_amount:
         deduction = remaining_amount
@@ -162,6 +213,7 @@ def evaluate_coupon(
             reason=reason,
             calculation_type=coupon.calculation_type,
             configured_value=coupon.value,
+            calculation_base=remaining_amount,
         ),
         RuleEvaluation(
             rule_id=coupon.coupon_code,

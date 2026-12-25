@@ -10,11 +10,19 @@ class PricingEngineError(Exception):
 
 
 class ConfigurationError(PricingEngineError):
-    """Raised when the configuration file is missing, unreadable, or invalid JSON."""
+    """Raised when the configuration file is missing, unreadable, or invalid JSON/YAML."""
 
 
 class ConfigValidationError(PricingEngineError):
     """Raised when configuration values violate business or schema rules."""
+
+
+class SchemaValidationError(ConfigValidationError):
+    """Raised when configuration fails JSON Schema validation."""
+
+
+class ConflictError(ConfigValidationError):
+    """Raised when a configuration contains blocking ERROR-level rule conflicts."""
 
 
 class OrderValidationError(PricingEngineError):

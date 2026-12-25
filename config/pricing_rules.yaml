@@ -1,0 +1,256 @@
+schema_version: "1.1"
+
+metadata:
+  name: NGO Rural Education Drive Pricing Rules (YAML v1.1)
+  version: "1.1.0"
+  last_updated: "2026-12-25"
+  description: >-
+    Extended YAML configuration demonstrating exclusive groups, declarative
+    AND/OR conditions, tiered quantity discounts, usage-limited coupons,
+    and illustrative CGST/SGST/IGST settings.
+  tax_disclaimer: >-
+    All GST rates and slab boundaries in this file are illustrative
+    demonstration values only and do not represent legally applicable GST
+    rates for educational products in India.
+
+global_settings:
+  currency_code: INR
+  locale: en_IN
+  timezone: Asia/Kolkata
+  decimal_places: 2
+  rounding_mode: ROUND_HALF_UP
+  discount_stacking_mode: sequential
+  allow_coupon_with_exclusive_discount: true
+  gst_on_discounted_amount: true
+  supplier_state: MH
+  priority_order: asc
+
+discount_rules:
+  - rule_id: RURAL_STUDENT_20
+    name: Rural Student Discount
+    description: 20% capped at ₹2,000.00 for eligible rural students
+    discount_type: capped_percentage
+    calculation_type: percentage
+    value: "20"
+    priority: 10
+    active: true
+    exclusive: false
+    stackable: true
+    min_order_amount: "0.00"
+    min_quantity: 1
+    eligible_customer_types: []
+    eligible_categories: []
+    requires_rural_eligibility: false
+    start_date: "2026-01-01"
+    expiry_date: "2027-12-31"
+    max_discount_amount: "2000.00"
+    conditions:
+      student_category: rural
+
+  - rule_id: EARLY_REG_10
+    name: Early Registration Discount
+    description: 10% early registration offer valid until 31/01/2027
+    discount_type: early_registration
+    calculation_type: percentage
+    value: "10"
+    priority: 20
+    active: true
+    exclusive: false
+    stackable: true
+    min_order_amount: "0.00"
+    min_quantity: 1
+    eligible_customer_types: []
+    eligible_categories: []
+    requires_rural_eligibility: false
+    start_date: "2026-01-01"
+    expiry_date: "2027-01-31"
+    max_discount_amount: null
+
+  - rule_id: GROUP_REG_500
+    name: Group Registration Discount
+    description: Flat ₹500.00 off for groups of 5 or more in registration_offer group
+    discount_type: group_registration
+    calculation_type: fixed
+    value: "500.00"
+    priority: 30
+    active: true
+    exclusive: false
+    stackable: false
+    exclusive_group: registration_offer
+    min_order_amount: "1000.00"
+    min_quantity: 5
+    eligible_customer_types: []
+    eligible_categories: []
+    requires_rural_eligibility: false
+    start_date: "2026-01-01"
+    expiry_date: "2027-12-31"
+    max_discount_amount: null
+    conditions:
+      all:
+        - minimum_quantity: 5
+        - any:
+            - region: rural_maharashtra
+            - region: rural_odisha
+            - rural_education_eligible: true
+
+  - rule_id: TIERED_SCHOOL_BULK
+    name: Tiered School Bulk Discount
+    description: Progressive quantity discount tiers for school supply orders
+    discount_type: tier
+    calculation_type: tiered
+    value: "0"
+    priority: 35
+    active: true
+    exclusive: false
+    stackable: false
+    exclusive_group: registration_offer
+    min_order_amount: "0.00"
+    min_quantity: 10
+    eligible_customer_types: [school, ngo_partner]
+    eligible_categories: []
+    requires_rural_eligibility: false
+    start_date: "2026-01-01"
+    expiry_date: "2027-12-31"
+    max_discount_amount: null
+    tiers:
+      - min_quantity: 10
+        max_quantity: 24
+        calculation_type: percentage
+        value: "8"
+      - min_quantity: 25
+        max_quantity: 49
+        calculation_type: percentage
+        value: "12"
+      - min_quantity: 50
+        max_quantity: null
+        calculation_type: percentage
+        value: "18"
+        max_discount_amount: "15000.00"
+
+  - rule_id: DONOR_SPECIAL_25
+    name: Special Donor Campaign Discount
+    description: Globally exclusive 25% donor-sponsored campaign for community centers
+    discount_type: special_campaign
+    calculation_type: percentage
+    value: "25"
+    priority: 5
+    active: true
+    exclusive: true
+    stackable: false
+    min_order_amount: "5000.00"
+    min_quantity: 1
+    eligible_customer_types: [ngo_partner, community_center]
+    eligible_categories: []
+    requires_rural_eligibility: false
+    start_date: "2026-01-01"
+    expiry_date: "2027-12-31"
+    max_discount_amount: null
+
+coupons:
+  - coupon_code: EDU200
+    description: Rural Education Support Coupon (max 100 uses, 1 per user)
+    calculation_type: fixed
+    value: "200.00"
+    min_order_amount: "1000.00"
+    max_discount_amount: null
+    start_date: "2026-12-01"
+    expiry_date: "2027-01-31"
+    active: true
+    eligible_customer_types: []
+    eligible_categories: []
+    eligible_regions: []
+    campaign_id: null
+    requires_rural_eligibility: false
+    stackable_with_discounts: true
+    stackable_with_exclusive: true
+    max_uses: 100
+    max_uses_per_user: 1
+
+  - coupon_code: EDU50
+    description: Flat ₹50.00 off on orders of ₹200.00 or more
+    calculation_type: fixed
+    value: "50.00"
+    min_order_amount: "200.00"
+    max_discount_amount: null
+    start_date: "2026-01-01"
+    expiry_date: "2027-12-31"
+    active: true
+    eligible_customer_types: []
+    eligible_categories: []
+    requires_rural_eligibility: false
+    stackable_with_discounts: true
+    stackable_with_exclusive: true
+
+  - coupon_code: WINTERCAMP15
+    description: 15% off up to ₹600.00 for winter_2026 campaign in Maharashtra/Odisha
+    calculation_type: percentage
+    value: "15"
+    min_order_amount: "500.00"
+    max_discount_amount: "600.00"
+    start_date: "2026-11-01"
+    expiry_date: "2027-02-28"
+    active: true
+    eligible_customer_types: [student, school]
+    eligible_categories: [education_kits, books]
+    eligible_regions: [rural_maharashtra, rural_odisha]
+    campaign_id: winter_2026
+    requires_rural_eligibility: true
+    stackable_with_discounts: true
+    stackable_with_exclusive: false
+    max_uses: 500
+    max_uses_per_user: 2
+
+gst_slabs:
+  - slab_id: SLAB_0
+    min_amount: "0.00"
+    max_amount: "500.00"
+    rate_percent: "0"
+    description: Illustrative 0% slab below ₹500.00
+  - slab_id: SLAB_5
+    min_amount: "500.00"
+    max_amount: "1000.00"
+    rate_percent: "5"
+    description: Illustrative 5% slab from ₹500.00 to ₹999.99
+  - slab_id: SLAB_12
+    min_amount: "1000.00"
+    max_amount: "2500.00"
+    rate_percent: "12"
+    description: Illustrative 12% slab from ₹1,000.00 to ₹2,499.99
+  - slab_id: SLAB_18
+    min_amount: "2500.00"
+    max_amount: null
+    rate_percent: "18"
+    description: Illustrative 18% slab of ₹2,500.00 and above
+
+category_tax_mappings:
+  - category: education_kits
+    tax_mode: slab_based
+    fixed_rate_percent: null
+    description: Bundled rural education kits (illustrative slab rates)
+    tax_classification: ILLUSTRATIVE_EDU_KIT
+  - category: books
+    tax_mode: zero_rated
+    fixed_rate_percent: null
+    description: Illustrative zero-rated educational books
+    tax_classification: ILLUSTRATIVE_ZERO_RATED
+  - category: donated_kits
+    tax_mode: exempt
+    fixed_rate_percent: null
+    description: Illustrative exempt donated learning kits
+    exempt_reason: Illustrative demonstration exemption only
+  - category: stationery
+    tax_mode: fixed_rate
+    fixed_rate_percent: "12"
+    description: Illustrative fixed 12% GST for stationery
+  - category: solar_lamps
+    tax_mode: fixed_rate
+    fixed_rate_percent: "5"
+    description: Illustrative fixed 5% GST for solar study lamps
+  - category: digital_devices
+    tax_mode: fixed_rate
+    fixed_rate_percent: "18"
+    description: Illustrative fixed 18% GST for learning tablets
+  - category: uniforms
+    tax_mode: slab_based
+    fixed_rate_percent: null
+    description: Illustrative slab-based GST for school uniforms
